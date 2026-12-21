@@ -1,3 +1,5 @@
+<p align="center"><img src=".claude-plugin/icon.png" alt="simple-english icon" width="128"></p>
+
 # simple-english
 
 A Claude Code plugin that makes AI-written commits, merge requests, pull requests and Jira tickets use simple English. A gate blocks the save when the text is too hard to read, and Claude rewrites it.

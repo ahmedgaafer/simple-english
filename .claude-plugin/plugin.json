@@ -33,5 +33,6 @@
   ],
   "network": {
     "hosts": []
-  }
+  },
+  "icon": ".claude-plugin/icon.png"
 }
