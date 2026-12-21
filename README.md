@@ -1,4 +1,4 @@
-<p align="center"><img src=".claude-plugin/icon.png" alt="simple-english icon" width="128"></p>
+<p align="center"><img src="assets/social-preview.png" alt="simple-english: plain English for AI-written commits, MR and PR descriptions and Jira tickets" width="100%"></p>
 
 # simple-english
 
