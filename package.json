@@ -3,8 +3,43 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Claude Code plugin: simple English for AI-written developer text",
+  "description": "Claude Code plugin and skill that makes AI-written commit messages, PR and MR descriptions and Jira tickets use plain, simple English. A Node hook blocks filler words and long sentences before the text is saved.",
   "license": "MIT",
-  "engines": { "node": ">=18" },
-  "scripts": { "test": "node --test test/*.test.mjs" }
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "claude-code-plugin",
+    "claude-skills",
+    "agent-skills",
+    "anthropic",
+    "ai-writing",
+    "ai-slop",
+    "plain-english",
+    "plain-language",
+    "simple-english",
+    "readability",
+    "commit-messages",
+    "conventional-commits",
+    "git-hooks",
+    "jira",
+    "gitlab",
+    "pull-requests",
+    "technical-writing",
+    "developer-tools"
+  ],
+  "author": "Ahmed Gaafer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ahmedgaafer/simple-english.git"
+  },
+  "homepage": "https://github.com/ahmedgaafer/simple-english#readme",
+  "bugs": {
+    "url": "https://github.com/ahmedgaafer/simple-english/issues"
+  }
 }
