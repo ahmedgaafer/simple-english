@@ -1,0 +1,19 @@
+fix(pdf): use customer timezone for invoice issue date
+
+The PDF renderer derived the issue date from
+`invoice.created_at.toISOString().slice(0, 10)`, which always yields
+the UTC date. For customers east of UTC (e.g. Africa/Cairo,
+Asia/Dubai), invoices created between local midnight and their UTC
+offset displayed the previous day's date.
+
+Format the issue date with `Intl.DateTimeFormat` using the
+customer's IANA `timezone`, falling back to UTC when none is set.
+The `en-CA` locale keeps the existing YYYY-MM-DD output format.
+
+Add tests for the timezone-aware conversion and the UTC fallback.
+
+Note: this does not regenerate previously issued PDFs (312 affected
+in February). That will be handled separately pending a decision
+from Finance.
+
+Refs: BILL-482

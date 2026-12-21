@@ -1,0 +1,23 @@
+{
+  "name": "simple-english",
+  "version": "0.1.0",
+  "description": "Makes AI-written commits, MR and PR descriptions and Jira tickets use simple English, and blocks text that is too hard to read.",
+  "author": {
+    "name": "Ahmed Gaafer",
+    "url": "https://github.com/ahmedgaafer"
+  },
+  "homepage": "https://github.com/ahmedgaafer/simple-english",
+  "repository": "https://github.com/ahmedgaafer/simple-english",
+  "license": "MIT",
+  "keywords": [
+    "plain-english",
+    "writing",
+    "commit-messages",
+    "jira",
+    "merge-requests",
+    "hooks"
+  ],
+  "network": {
+    "hosts": []
+  }
+}

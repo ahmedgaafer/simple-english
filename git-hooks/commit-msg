@@ -1,0 +1,6 @@
+#!/bin/sh
+# Optional: run the simple-english checker on commits that people write.
+# Install: cp git-hooks/commit-msg .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg
+# Set SIMPLE_ENGLISH_CHECK to the path of check.mjs if it is not in this repo.
+CHECK="${SIMPLE_ENGLISH_CHECK:-$(git rev-parse --show-toplevel)/skills/simple-english/scripts/check.mjs}"
+exec node "$CHECK" --type commit "$1"
