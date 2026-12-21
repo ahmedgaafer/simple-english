@@ -2,7 +2,27 @@
 
 # simple-english
 
+<p align="center">
+  <a href="https://github.com/ahmedgaafer/simple-english/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ahmedgaafer/simple-english?color=3ddc97"></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/github/license/ahmedgaafer/simple-english?color=3ddc97"></a>
+  <a href="#4-how-to-install-and-set-up"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude_Code-plugin-1e2a44"></a>
+  <a href="#use-the-skill-in-other-agents"><img alt="Agent Skills" src="https://img.shields.io/badge/Agent_Skills-SKILL.md-1e2a44"></a>
+  <img alt="Node 18 or later" src="https://img.shields.io/badge/node-%3E%3D18-1e2a44">
+  <img alt="No npm packages" src="https://img.shields.io/badge/dependencies-none-3ddc97">
+</p>
+
 A Claude Code plugin that makes AI-written commits, merge requests, pull requests and Jira tickets use simple English. A gate blocks the save when the text is too hard to read, and Claude rewrites it.
+
+## Quick install
+
+In Claude Code, run:
+
+```text
+/plugin marketplace add ahmedgaafer/simple-english
+/plugin install simple-english@simple-english
+```
+
+Then start a new session. Other ways to install are in [section 4](#4-how-to-install-and-set-up).
 
 ## Contents
 
@@ -23,6 +43,7 @@ A Claude Code plugin that makes AI-written commits, merge requests, pull request
    - [Install for one repo](#install-for-one-repo)
    - [Install for a whole organization](#install-for-a-whole-organization)
    - [Use the skill without the plugin](#use-the-skill-without-the-plugin)
+   - [Use the skill in other agents](#use-the-skill-in-other-agents)
    - [Check commits that people write](#check-commits-that-people-write)
    - [Change the rules](#change-the-rules)
    - [Run the checker by hand](#run-the-checker-by-hand)
@@ -414,6 +435,15 @@ You can copy only the skill. You get the rules and the checker, but no gate and 
 - Claude Code, for all projects: copy `skills/simple-english` to `~/.claude/skills/simple-english`.
 - Claude Code, for one repo: copy it to `.claude/skills/simple-english`.
 - Claude apps: zip the `skills/simple-english` folder and upload it as a skill.
+
+### Use the skill in other agents
+
+The skill folder follows the Agent Skills format: a `SKILL.md` file with a name and a description, plus reference files and a script. Other coding agents that read `SKILL.md` files, such as Codex, Gemini CLI and Cursor, can use it too.
+
+1. Copy `skills/simple-english` to the folder where your agent looks for skills. Your agent's docs name that folder.
+2. Install Node 18 or later, so the agent can run `scripts/check.mjs`.
+
+The rules, the word lists and the checker work the same way. The gate and the always-on rule are Claude Code hooks, so other agents do not block a save. Use the [git hook](#check-commits-that-people-write) to check commits there.
 
 ### Check commits that people write
 
