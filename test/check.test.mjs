@@ -176,3 +176,26 @@ test('splits sentences that end or start inside bold text', () => {
   assert.equal(r.stats.sentences, 3);
   assert.equal(r.stats.longestSentence, 6);
 });
+
+test('comment: reads a code comment without its marks', () => {
+  const py = '# Retry a failed call 3 times.\n# Wait 1 s, then 2 s, then 4 s.';
+  const r = check(py, { type: 'comment' });
+  assert.equal(r.pass, true, r.errors.join('\n'));
+  assert.equal(r.stats.sentences, 2); // the "#" lines are not headings
+  const doc = ['/**', ' * Return the issue date in the customer time zone.', ' *',
+    ' * @param {Date} createdAt The time the invoice was created.',
+    ' * @returns {string} The date as YYYY-MM-DD.', ' */'].join('\n');
+  const d = check(doc, { type: 'comment' });
+  assert.equal(d.pass, true, d.errors.join('\n'));
+  assert.equal(d.stats.sentences, 3);
+});
+
+test('comment: blocks filler and skips tool directives', () => {
+  const bad = check('// This function leverages a robust cache.', { type: 'comment' });
+  assert.equal(bad.pass, false);
+  assert.match(bad.errors[0], /leverages/);
+  const directives = '// eslint-disable-next-line no-console\n# noqa: E501\n// @ts-ignore\n// Log the retry count.';
+  const r = check(directives, { type: 'comment' });
+  assert.equal(r.pass, true, r.errors.join('\n'));
+  assert.equal(r.stats.words, 4);
+});

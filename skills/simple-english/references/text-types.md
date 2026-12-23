@@ -10,7 +10,8 @@ that is not here, go to [Any other text](#any-other-text).
 
 - Code work: [Commit message](#commit-message),
   [MR or PR description](#mr-or-pr-description),
-  [Code review comment](#code-review-comment), [Release notes](#release-notes)
+  [Code review comment](#code-review-comment), [Code comment](#code-comment),
+  [Release notes](#release-notes)
 - Tickets: [Bug report](#bug-report), [Story or task](#story-or-task)
 - Messages: [Chat message](#chat-message), [Email](#email),
   [Status update](#status-update)
@@ -69,6 +70,30 @@ Also for a comment on a ticket, a page or a document.
 - Length: 1 to 3 sentences.
 - Cut: praise before the point, stacked hedges.
 - Checker type: `review`.
+
+## Code comment
+
+For a comment in a code file: a line comment, a block comment, a doc
+comment or a TODO.
+
+- Reader needs: what the code cannot say. Why it does this, what limit it
+  works around, what breaks if someone changes it.
+- Shape: a full sentence on the line above the code. For a doc comment, the
+  first sentence says what the function does. Then say only what the names
+  and the types do not show: units, limits, errors, side effects. Use the
+  doc format of the language, such as JSDoc or a docstring. A TODO names
+  the missing work and its ticket or owner.
+- Length: 1 to 3 lines. A doc comment for a public function can be longer.
+- Cut: a comment that repeats the code, such as "increment the counter".
+  The story of the change, such as "Updated to use the new client" or
+  "Fixed the bug", because the commit message holds it. "Note that",
+  "This function is responsible for", praise such as "robust" or
+  "elegant", and banner lines.
+- Keep as they are: tool directives such as `eslint-disable` and `noqa`,
+  licence headers, commented-out code, and comments that other people
+  wrote.
+- Checker type: `comment`. Give it the comment text only. It removes the
+  comment marks.
 
 ## Release notes
 

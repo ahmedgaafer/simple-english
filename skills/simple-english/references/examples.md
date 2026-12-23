@@ -123,6 +123,29 @@ After:
 This loop runs one database query for each user (N+1). Can you load all users in one query? For example: `User.objects.filter(id__in=ids)`. This does not block the merge.
 ```
 
+## Code comment
+
+Before:
+
+```js
+// This function is responsible for handling the retry logic. It's worth
+// noting that we leverage exponential backoff in order to ensure robust
+// behavior. Updated to fix the issue where it would retry forever.
+async function fetchWithRetry(url) {
+```
+
+After:
+
+```js
+// Retry a failed request up to 3 times. Wait 1 s, 2 s, then 4 s, because
+// the billing API allows only 10 calls a second for each key.
+async function fetchWithRetry(url) {
+```
+
+The first version says what the reader can see in the code, and it tells
+the story of a fix. The simple version gives the limit and the reason. The
+story of the fix belongs in the commit message.
+
 ## Status update
 
 Before:

@@ -11,7 +11,7 @@
   <img alt="No npm packages" src="https://img.shields.io/badge/dependencies-none-3ddc97">
 </p>
 
-A Claude Code plugin that makes every text an AI writes for other people use simple English. Commits, merge requests, pull requests, tickets, chat messages, emails and documents are examples, not the full list. A gate blocks the send or the save when the text is too hard to read, and Claude rewrites it.
+A Claude Code plugin that makes every text an AI writes for other people use simple English. Commits, merge requests, pull requests, tickets, code comments, chat messages, emails and documents are examples, not the full list. A gate blocks the send or the save when the text is too hard to read, and Claude rewrites it.
 
 ## Quick install
 
@@ -56,7 +56,7 @@ Then start a new session. Other ways to install are in [section 4](#4-how-to-ins
 
 AI assistants write text that is hard to read. The text is long, it uses uncommon words, and many of its words say nothing. People skim it, and they miss the one line that matters, such as a risk or a breaking change.
 
-This plugin fixes every text that an AI writes for other people to read. The tool and the format do not matter. A commit message, a ticket, a Slack message, an email to a customer and a wiki page all count.
+This plugin fixes every text that an AI writes for other people to read. The tool and the format do not matter. A commit message, a code comment, a ticket, a Slack message, an email to a customer and a wiki page all count.
 
 Simple English here means plain English that a busy reader, or a reader whose first language is not English, understands in one pass. It uses common words, one idea in each sentence, and the most important fact first. Code, technical terms and facts stay exactly as they are.
 
@@ -72,7 +72,7 @@ The skill decides by the reader, not by the tool. It asks one question: will a p
 
 | Group | Examples |
 |---|---|
-| Code work | commit messages, MR and PR titles and descriptions, review comments, issues, release notes, READMEs and docs |
+| Code work | commit messages, MR and PR titles and descriptions, review comments, code comments, issues, release notes, READMEs and docs |
 | Tickets | Jira, Linear, GitHub and GitLab tickets, and their comments |
 | Messages | Slack and Teams messages, emails, announcements, status updates |
 | Documents | wiki and Confluence pages, reports, plans, guides, slides |
@@ -81,7 +81,7 @@ These are examples. A kind of text that is not in the table still counts when an
 
 The skill does not apply to:
 
-- code, data, config and logs, and the comments and strings inside code, unless you ask
+- code, data, config and logs, and the strings inside code, unless you ask. Comments in code are text for people, so the skill covers them.
 - text that only a program reads, such as a prompt for another agent
 - text that you tell Claude to send word for word
 - text in another language. Claude writes it in that language and skips the English word lists.
@@ -127,7 +127,7 @@ The gate does not block reading, searching, code edits, tests or `git push`.
 
 Three limits:
 
-- The gate does not check files that Claude writes to disk, such as a README or a doc page. The skill and the always-on rule cover them. You can [run the checker by hand](#run-the-checker-by-hand) on a file.
+- The gate does not check files that Claude writes to disk, such as a README, a doc page or the comments in a code file. The skill and the always-on rule cover them. You can [run the checker by hand](#run-the-checker-by-hand) on a file.
 - The checker reads English only. It skips text that is mostly in another script, such as Arabic, and never blocks it.
 - The gate cannot tell who wrote a text. If you give Claude your own words to send and the gate blocks them, Claude does not rewrite them. It shows you the reasons and asks what to do.
 
@@ -166,6 +166,7 @@ The rewrite changes wording only. The skill tells Claude to keep these exactly a
 - text that you tell Claude to send word for word
 - names of people, teams, products and channels, and @mentions
 - legal, contract and policy wording
+- in code files: comments that other people wrote, tool directives such as `eslint-disable`, licence headers and commented-out code
 - MUST, SHOULD and MAY
 - real limits, such as "Not tested on Windows"
 - "not", "unless" and "only if"
@@ -600,10 +601,11 @@ node skills/simple-english/scripts/check.mjs --type commit message.txt
 node skills/simple-english/scripts/check.mjs --type mr --original old.md new.md
 node skills/simple-english/scripts/check.mjs --type message slack.md
 node skills/simple-english/scripts/check.mjs --type doc docs/setup.md
+node skills/simple-english/scripts/check.mjs --type comment comment.txt
 echo "Fixed the bug." | node skills/simple-english/scripts/check.mjs --type commit
 ```
 
-The types are `commit`, `mr`, `bug`, `story`, `review`, `changelog`, `status`, `message`, `doc` and `text`. Use `message` for chat and email, `doc` for pages and documents, and `text` for any other kind. Add `--json` for output a script can read. The exit code is 0 on a pass and 1 on an error.
+The types are `commit`, `mr`, `bug`, `story`, `review`, `changelog`, `status`, `message`, `doc`, `comment` and `text`. Use `message` for chat and email, `doc` for pages and documents, and `text` for any other kind. Use `comment` for the text of a code comment. The checker removes the comment marks, such as `//` and `#`. Add `--json` for output a script can read. The exit code is 0 on a pass and 1 on an error.
 
 To run the tests:
 

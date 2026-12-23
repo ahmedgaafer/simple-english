@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // simple-english checker. Node 18 or later. No npm packages.
 //
-// CLI:   node check.mjs --type <commit|mr|bug|story|review|changelog|status|message|doc|text>
+// CLI:   node check.mjs --type <commit|mr|bug|story|review|changelog|status|message|doc|comment|text>
 //                       [--original FILE] [--json] [FILE | -]
 // Hook:  node check.mjs --hook      (reads a Claude Code PreToolUse event on stdin)
 //
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WORDS_FILE = path.join(HERE, '..', 'references', 'words.md');
-const TYPES = ['commit', 'mr', 'bug', 'story', 'review', 'changelog', 'status', 'message', 'doc', 'text'];
+const TYPES = ['commit', 'mr', 'bug', 'story', 'review', 'changelog', 'status', 'message', 'doc', 'comment', 'text'];
 const MAX_TRIES = 3; // the first try plus 2 retries
 
 const LIMITS = {
@@ -63,9 +63,26 @@ function termRegex(term) {
 
 // ---------------------------------------------------------------- prose
 
+// A code comment: remove the comment marks and the tool directives, so the
+// rest reads as prose. "// Retry 3 times." and " * @param {string} url The
+// address." both lose their marks.
+const DIRECTIVE = /^(?:eslint-|prettier-|istanbul |c8 |v8 |@ts-|ts-|noqa|type:\s*ignore|pylint:|pragma|noinspection|nolint|rubocop:|shellcheck |SPDX-|!)/i;
+function stripComment(text) {
+  return text.split('\n').map((line) => {
+    const l = line
+      .replace(/^\s*(?:\/\/+!?|\/\*+!?|\*+\/?|#+!?|--+|<!--+|\"\"\"|''')\s?/, '')
+      .replace(/\s*(?:\*+\/|--+>|\"\"\"|''')\s*$/, '');
+    if (DIRECTIVE.test(l.trim())) return '';
+    return l
+      .replace(/^\s*@(?:param|arg|argument|prop|property|template|typeparam)\b(?:\s+\{[^}]*\})?(?:\s+\[?[\w.$]+\]?)?\s*-?\s*/, '')
+      .replace(/^\s*@\w+(?:\s+\{[^}]*\})?\s*-?\s*/, '');
+  }).join('\n');
+}
+
 // Remove what the checker must not score: code, URLs, quotes, trailers.
 function toProse(text, type) {
   let t = text.replace(/\r\n/g, '\n');
+  if (type === 'comment') t = stripComment(t);
   t = t.replace(/^---\n[\s\S]*?\n---[ \t]*\n/, ''); // YAML front matter
   t = t.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, '\n');
   t = t.replace(/<\/?[a-z][^>]*>/gi, '');

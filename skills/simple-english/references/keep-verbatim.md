@@ -16,6 +16,8 @@ facts.
 - Dates, times, prices and amounts of money, with their time zone or
   currency.
 - Legal, contract and policy wording.
+- In code files: comments that other people wrote, tool directives such as
+  `eslint-disable` and `noqa`, licence headers and commented-out code.
 - Exact technical terms: idempotent, race condition, mutex, p95, rollback,
   deprecate.
 - Requirement words: MUST, SHOULD, MAY, and "shall" in a contract.
