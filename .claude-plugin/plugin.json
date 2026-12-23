@@ -1,7 +1,7 @@
 {
   "name": "simple-english",
   "version": "0.1.0",
-  "description": "Claude Code plugin and skill that makes AI-written commit messages, PR and MR descriptions and Jira tickets use plain, simple English. A Node hook blocks filler words and long sentences before the text is saved.",
+  "description": "Claude Code plugin and skill that makes every text an AI writes for other people use plain, simple English: commits, PR and MR descriptions, tickets, chat messages, emails and docs. A Node hook blocks filler words and long sentences before the text is sent or saved.",
   "author": {
     "name": "Ahmed Gaafer",
     "url": "https://github.com/ahmedgaafer"
