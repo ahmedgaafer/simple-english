@@ -1,5 +1,5 @@
 {
-  "description": "simple-english: the always-on rule and the gate that checks text before it is saved",
+  "description": "simple-english: the always-on rule and the gate that checks text for other people before it is sent or saved",
   "hooks": {
     "SessionStart": [
       {
@@ -25,7 +25,7 @@
           },
           {
             "type": "command",
-            "if": "Bash(glab mr *)",
+            "if": "Bash(glab *)",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/skills/simple-english/scripts/check.mjs\" --hook",
             "timeout": 15,
             "onFailure": "block"
@@ -40,7 +40,7 @@
         ]
       },
       {
-        "matcher": "mcp__.*__(createJiraIssue|editJiraIssue|addOrEditJiraIssueComment)",
+        "matcher": "mcp__.*([Cc]reate|[Ss]end|[Pp]ost|[Aa]dd|[Ee]dit|[Uu]pdate|[Rr]eply|[Cc]omment|[Dd]raft|[Ss]chedule|[Pp]ublish|[Ww]rite|[Ss]ubmit)",
         "hooks": [
           {
             "type": "command",
