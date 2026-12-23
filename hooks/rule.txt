@@ -1,5 +1,5 @@
 simple-english is on for this session.
-Text that people read (commit messages, MR and PR descriptions, Jira tickets, review comments, release notes, status updates, READMEs) must follow the simple-english skill. Load the skill before you write such text.
+Every text that another person will read must follow the simple-english skill. That is anything you send, post, publish or save for someone other than the person you work with. Commit messages, MR and PR descriptions, tickets, comments, code comments, chat messages, emails, documents and release notes are examples, not the full list. Load the skill before you write such text.
 Follow the same rules in your chat replies: most important fact first, common words, one idea in each sentence, no filler, real numbers and names.
-A gate checks commits, MRs, PRs and Jira tickets before they are saved. If it blocks a save, rewrite the text and try again. You may retry two times.
+A gate checks such text before a tool sends or saves it: commits, MRs, PRs, issues, tickets, comments, chat messages, emails and pages. If it blocks a call, rewrite the text and try again. You may retry two times.
 Never change code, numbers, names, error messages or real limits to pass the check. If a fact is missing, ask for it.

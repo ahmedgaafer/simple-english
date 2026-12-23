@@ -83,9 +83,16 @@ The checker reads this file. Change the lists here, not in the code.
 - this mr introduces
 - this pr introduces
 - this ticket aims to
+- this document aims to
+- this page aims to
 - key changes include
-- we're excited to announce
+- excited to announce
+- thrilled to announce
 - just wanted to
+- wanted to reach out
+- finds you well
+- do not hesitate to
+- don't hesitate to
 
 ## Swap words
 
@@ -135,3 +142,10 @@ The checker reads this file. Change the lists here, not in the code.
 | dramatically | give the number |
 | going forward | from now on |
 | unlock | name the action |
+| reach out | write to, ask, call |
+| touch base | talk, meet |
+| circle back | reply, or give the date |
+| at your earliest convenience | by, with the date |
+| kindly | please |
+| regarding | about |
+| as per | as, or name the source |

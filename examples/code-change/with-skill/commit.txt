@@ -1,0 +1,11 @@
+fix(pdf): use customer time zone for invoice date
+
+The PDF showed the UTC date of `created_at`. A customer east of UTC
+saw the previous day for an invoice created between 00:00 local
+time and their UTC offset. An invoice created on 1 March at 00:30
+local time showed 28 February.
+
+Format the date in the customer's `timezone`. Use UTC if the
+customer has no time zone.
+
+Refs: BILL-482

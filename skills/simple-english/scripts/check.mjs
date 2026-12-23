@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // simple-english checker. Node 18 or later. No npm packages.
 //
-// CLI:   node check.mjs --type <commit|mr|bug|story|review|changelog|status|text>
+// CLI:   node check.mjs --type <commit|mr|bug|story|review|changelog|status|message|doc|comment|text>
 //                       [--original FILE] [--json] [FILE | -]
 // Hook:  node check.mjs --hook      (reads a Claude Code PreToolUse event on stdin)
 //
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WORDS_FILE = path.join(HERE, '..', 'references', 'words.md');
-const TYPES = ['commit', 'mr', 'bug', 'story', 'review', 'changelog', 'status', 'text'];
+const TYPES = ['commit', 'mr', 'bug', 'story', 'review', 'changelog', 'status', 'message', 'doc', 'comment', 'text'];
 const MAX_TRIES = 3; // the first try plus 2 retries
 
 const LIMITS = {
@@ -25,6 +25,7 @@ const LIMITS = {
   subjectSoft: 50,
   bodyLine: 72,
   mrWordsNoHeadings: 250,
+  latinShare: 0.5,
 };
 
 // ---------------------------------------------------------------- word lists
@@ -62,9 +63,26 @@ function termRegex(term) {
 
 // ---------------------------------------------------------------- prose
 
+// A code comment: remove the comment marks and the tool directives, so the
+// rest reads as prose. "// Retry 3 times." and " * @param {string} url The
+// address." both lose their marks.
+const DIRECTIVE = /^(?:eslint-|prettier-|istanbul |c8 |v8 |@ts-|ts-|noqa|type:\s*ignore|pylint:|pragma|noinspection|nolint|rubocop:|shellcheck |SPDX-|!)/i;
+function stripComment(text) {
+  return text.split('\n').map((line) => {
+    const l = line
+      .replace(/^\s*(?:\/\/+!?|\/\*+!?|\*+\/?|#+!?|--+|<!--+|\"\"\"|''')\s?/, '')
+      .replace(/\s*(?:\*+\/|--+>|\"\"\"|''')\s*$/, '');
+    if (DIRECTIVE.test(l.trim())) return '';
+    return l
+      .replace(/^\s*@(?:param|arg|argument|prop|property|template|typeparam)\b(?:\s+\{[^}]*\})?(?:\s+\[?[\w.$]+\]?)?\s*-?\s*/, '')
+      .replace(/^\s*@\w+(?:\s+\{[^}]*\})?\s*-?\s*/, '');
+  }).join('\n');
+}
+
 // Remove what the checker must not score: code, URLs, quotes, trailers.
 function toProse(text, type) {
   let t = text.replace(/\r\n/g, '\n');
+  if (type === 'comment') t = stripComment(t);
   t = t.replace(/^---\n[\s\S]*?\n---[ \t]*\n/, ''); // YAML front matter
   t = t.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, '\n');
   t = t.replace(/<\/?[a-z][^>]*>/gi, '');
@@ -94,7 +112,7 @@ function toUnits(prose) {
     }
     const h = line.match(/^\s*#{1,6}\s+(.*)$/);
     if (h) { flush(); units.push({ text: h[1], kind: 'heading' }); continue; }
-    const li = line.match(/^\s*(?:[-*+]|\d+[.)])\s+(.*)$/);
+    const li = line.match(/^\s*(?:[-*+•◦▪‣●○–]|\d+[.)])\s+(.*)$/); // also the bullets of chat tools
     if (li) { flush(); cur = { text: li[1], kind: 'item', raw: line }; continue; }
     if (cur) cur.text += ' ' + line.trim();
     else cur = { text: line.trim(), kind: 'para' };
@@ -109,7 +127,8 @@ function toSentences(units) {
   for (const u of units) {
     if (u.kind === 'heading') continue;
     const protectedText = u.text.replace(ABBR, (m) => m.replace(/\./g, '\u0000'));
-    for (const s of protectedText.split(/(?<=[.!?])\s+(?=["'“(\[]?[\p{Lu}\p{N}])/u)) {
+    // A sentence can end inside bold or quotes ("first.* They") and start inside them.
+    for (const s of protectedText.split(/(?<=[.!?][*_"'”’)\]]{0,3})\s+(?=["'“(\[*_]{0,3}[\p{Lu}\p{N}])/u)) {
       const clean = s.replace(/\u0000/g, '.').trim();
       if (wordsOf(clean).length) out.push(clean);
     }
@@ -131,6 +150,14 @@ const short = (s, n = 7) => {
   const w = s.split(/\s+/);
   return w.length > n ? w.slice(0, n).join(' ') + ' …' : s;
 };
+
+// The word lists and the limits are for English. Text that is mostly in
+// another script, such as Arabic, is skipped and never blocked.
+function latinShare(prose) {
+  const letters = prose.replace(/\b(?:CODE|LINK|QUOTE)\b/g, '').match(/\p{L}/gu) || [];
+  if (letters.length < 20) return 1;
+  return letters.filter((c) => /\p{Script=Latin}/u.test(c)).length / letters.length;
+}
 
 // ---------------------------------------------------------------- commit subject
 
@@ -188,6 +215,15 @@ export function check(rawText, opts = {}) {
   }
 
   const prose = toProse(text, type);
+  if (latinShare(prose) < LIMITS.latinShare) {
+    return {
+      pass: true,
+      skipped: 'The text is not in English, so the checker did not read it.',
+      errors: [],
+      warnings: [],
+      stats: { words: wordsOf(prose).length, sentences: 0, avgSentence: 0, longestSentence: 0, grade: 0 },
+    };
+  }
   const units = toUnits(prose);
   const sentences = toSentences(units);
   const lower = prose;
@@ -289,11 +325,11 @@ export function check(rawText, opts = {}) {
     warnings.push('Every bullet starts with a bold label. Remove the labels.');
   }
 
-  // Long MR with no headings: warning.
-  if (type === 'mr') {
+  // Long MR or document with no headings: warning.
+  if (type === 'mr' || type === 'doc') {
     const n = wordsOf(prose).length;
     if (n > LIMITS.mrWordsNoHeadings && !units.some((u) => u.kind === 'heading')) {
-      warnings.push(`The description has ${n} words and no headings. Add headings, or cut it.`);
+      warnings.push(`The ${type === 'mr' ? 'description' : 'document'} has ${n} words and no headings. Add headings, or cut it.`);
     }
   }
 
@@ -313,6 +349,7 @@ export function check(rawText, opts = {}) {
 
 export function report(result, { header = true } = {}) {
   const out = [];
+  if (result.skipped) return `Skipped: ${result.skipped}`;
   if (!result.pass) {
     if (header) out.push('Blocked: the English is too hard. Rewrite the text and try again.');
     for (const e of result.errors) out.push(`- ${e}`);
@@ -471,6 +508,38 @@ function parseTitleBody(args, ctx, opt) {
   return { title, body };
 }
 
+// gh api and glab api: read the title, body and description fields.
+function parseApiFields(args, ctx) {
+  const got = {};
+  let endpoint = '';
+  let method = '';
+  for (let i = 0; i < args.length;) {
+    let r;
+    if ((r = readValue(args, i, ['-X'], ['--method']))) { method = String(r[0] || '').toUpperCase(); i = r[1]; continue; }
+    const raw = readValue(args, i, ['-f'], ['--raw-field']);
+    const typed = raw ? null : readValue(args, i, ['-F'], ['--field']);
+    if ((r = raw || typed)) {
+      const m = String(r[0] ?? '').match(/^([\w.[\]-]+)=([\s\S]*)$/);
+      if (m && ['title', 'body', 'description'].includes(m[1])) {
+        const fromFile = typed && m[2].startsWith('@');
+        got[m[1]] = fromFile ? ctx.fileOrStdin(m[2].slice(1)) : m[2];
+      }
+      i = r[1]; continue;
+    }
+    if ((r = readValue(args, i, ['-H', '-q', '-t', '-p'], ['--header', '--jq', '--template', '--preview', '--hostname', '--input', '--cache']))) { i = r[1]; continue; }
+    if (!args[i].startsWith('-') && !endpoint) endpoint = args[i];
+    i++;
+  }
+  if (method === 'GET' || method === 'DELETE') return null;
+  const text = [got.title, got.body, got.description].filter((x) => x != null && x !== '').join('\n\n');
+  if (!text) return null;
+  let type = 'text';
+  if (/\/(comments|notes|reviews|discussions)\b/.test(endpoint)) type = 'review';
+  else if (/\/(pulls|merge_requests)\b/.test(endpoint)) type = 'mr';
+  else if (/\/releases\b/.test(endpoint)) type = 'changelog';
+  return { type, text, label: 'text sent with the API' };
+}
+
 export function extractFromBash(command, cwd) {
   const { cmd, docs } = liftHeredocs(command);
   const restore = (v) => (v == null ? v : v.replace(/__SE_(?:DOC|STDIN)_(\d+)__/g, (_, n) => docs[+n]));
@@ -491,21 +560,38 @@ export function extractFromBash(command, cwd) {
       if (seg[i] === 'commit') {
         const r = parseGitCommit(seg.slice(i + 1), ctx);
         if (r) items.push(...r);
+      } else if (seg[i] === 'tag') {
+        const { body } = parseTitleBody(seg.slice(i + 1), ctx, {
+          titleShort: [], titleLong: [], bodyShort: ['-m'], bodyLong: ['--message'],
+          fileShort: ['-F'], fileLong: ['--file'],
+        });
+        if (body) items.push({ type: 'text', text: body, label: 'tag message' });
       }
-    } else if (bin === 'glab' && seg[1] === 'mr') {
+    } else if (bin === 'glab' && (seg[1] === 'mr' || seg[1] === 'issue')) {
       const sub = seg[2];
+      const what = seg[1] === 'mr' ? 'MR' : 'issue';
       if (sub === 'create' || sub === 'update') {
         const { title, body } = parseTitleBody(seg.slice(3), ctx, {
           titleShort: ['-t'], titleLong: ['--title'], bodyShort: ['-d'], bodyLong: ['--description'],
         });
         const text = [title, body].filter((x) => x != null && x !== '').join('\n\n');
-        if (text) items.push({ type: 'mr', text, label: 'MR title and description' });
+        if (text) items.push({ type: seg[1] === 'mr' ? 'mr' : 'text', text, label: `${what} title and description` });
       } else if (sub === 'note' || sub === 'comment') {
         const { body } = parseTitleBody(seg.slice(3), ctx, {
           titleShort: [], titleLong: [], bodyShort: ['-m'], bodyLong: ['--message'],
         });
-        if (body) items.push({ type: 'review', text: body, label: 'MR comment' });
+        if (body) items.push({ type: 'review', text: body, label: `${what} comment` });
       }
+    } else if ((bin === 'gh' || bin === 'glab') && seg[1] === 'release' && ['create', 'edit', 'update'].includes(seg[2])) {
+      // gh: -t title, -n notes. glab: -n name, -N notes. Both: -F notes file.
+      const { title, body } = parseTitleBody(seg.slice(3), ctx, bin === 'gh'
+        ? { titleShort: ['-t'], titleLong: ['--title'], bodyShort: ['-n'], bodyLong: ['--notes'], fileShort: ['-F'], fileLong: ['--notes-file'] }
+        : { titleShort: ['-n'], titleLong: ['--name'], bodyShort: ['-N'], bodyLong: ['--notes'], fileShort: ['-F'], fileLong: ['--notes-file'] });
+      const text = [title, body].filter((x) => x != null && x !== '').join('\n\n');
+      if (text) items.push({ type: 'changelog', text, label: 'release notes' });
+    } else if ((bin === 'gh' || bin === 'glab') && seg[1] === 'api') {
+      const r = parseApiFields(seg.slice(2), ctx);
+      if (r) items.push(r);
     } else if (bin === 'gh' && (seg[1] === 'pr' || seg[1] === 'issue')) {
       const sub = seg[2];
       if (['create', 'edit', 'comment', 'review'].includes(sub)) {
@@ -522,7 +608,7 @@ export function extractFromBash(command, cwd) {
   return items;
 }
 
-// ---------------------------------------------------------------- MCP (Jira)
+// ---------------------------------------------------------------- MCP tools
 
 function adfText(node) {
   if (node == null) return '';
@@ -540,9 +626,78 @@ function adfText(node) {
   return '';
 }
 
+// The gate reads an MCP tool call when the tool's name says two things: the
+// call writes something, and the thing is a text that people read. It does
+// not need a list of servers, so a new chat, mail or wiki tool is covered.
+const WRITE_WORDS = new Set(['create', 'send', 'post', 'add', 'edit', 'update', 'reply', 'comment',
+  'draft', 'schedule', 'publish', 'write', 'submit']);
+const READ_WORDS = new Set(['get', 'list', 'search', 'find', 'read', 'fetch', 'query', 'view', 'show',
+  'lookup', 'describe', 'check', 'count', 'download', 'export', 'delete', 'remove', 'resolve']);
+// [type, label, words]. The first kind that matches wins.
+const KINDS = [
+  ['changelog', 'release notes', ['release', 'changelog']],
+  ['review', 'comment', ['comment', 'note', 'review']],
+  ['mr', 'PR or MR text', ['pr', 'mr', 'pullrequest', 'mergerequest']],
+  ['message', 'message', ['message', 'mail', 'email', 'chat', 'dm', 'draft', 'reply']],
+  ['doc', 'page', ['page', 'doc', 'document', 'canvas', 'wiki', 'confluence', 'article']],
+  ['text', 'ticket', ['issue', 'ticket', 'task', 'story', 'epic', 'bug']],
+  ['text', 'post', ['post', 'announcement', 'discussion']],
+];
+const TITLE_KEYS = new Set(['title', 'summary', 'subject', 'name', 'headline']);
+const BODY_KEYS = new Set(['body', 'description', 'text', 'message', 'content', 'comment', 'commentbody',
+  'note', 'notes', 'markdown', 'markdowntext', 'html', 'htmlbody', 'reply', 'answer']);
+
+// "addOrEditJiraIssueComment" and "slack_send_message" become lists of words.
+function nameWords(tool) {
+  return tool.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase()
+    .replace(/(pull|merge)[_-]?request/g, '$1request')
+    .split(/[^a-z0-9]+/).filter(Boolean);
+}
+
+function mcpKind(toolName) {
+  const words = nameWords(toolName.split('__').pop() || '');
+  // The first action word decides: "get_comments" reads, "add_comment" writes.
+  const verb = words.find((w) => WRITE_WORDS.has(w) || READ_WORDS.has(w));
+  if (!verb || READ_WORDS.has(verb)) return null;
+  const has = (w) => words.includes(w) || words.includes(w + 's');
+  const kind = KINDS.find(([, , list]) => list.some(has));
+  return kind ? { type: kind[0], label: kind[1] } : null;
+}
+
+function proseFields(input) {
+  const titles = [];
+  const bodies = [];
+  const walk = (node, depth) => {
+    if (Array.isArray(node)) { if (depth < 4) node.forEach((x) => walk(x, depth + 1)); return; }
+    if (!node || typeof node !== 'object') return;
+    for (const [k, v] of Object.entries(node)) {
+      const key = k.toLowerCase().replace(/[_-]/g, '');
+      const isTitle = TITLE_KEYS.has(key) && (key !== 'name' || depth === 0);
+      if (isTitle || BODY_KEYS.has(key)) {
+        const t = adfText(v).trim();
+        if (t) (isTitle ? titles : bodies).push(t);
+      } else if (v && typeof v === 'object' && depth < 4) {
+        walk(v, depth + 1);
+      }
+    }
+  };
+  walk(input, 0);
+  return [...titles, ...bodies].join('\n\n');
+}
+
+function extractFromAnyMcp(toolName, input) {
+  const kind = mcpKind(toolName);
+  if (!kind) return [];
+  const text = proseFields(input);
+  if (!text) return [];
+  const issueType = String(input.issueTypeName ?? input.issue_type ?? input.issueType ?? input.type ?? '');
+  const type = kind.label === 'ticket' && /bug/i.test(issueType) ? 'bug' : kind.type;
+  return [{ type, text, label: `${kind.label} (${toolName.split('__').pop()})` }];
+}
+
 export function extractFromMcp(toolName, input = {}) {
   const m = toolName.match(/__(createJiraIssue|editJiraIssue|addOrEditJiraIssueComment)$/);
-  if (!m) return [];
+  if (!m) return extractFromAnyMcp(toolName, input || {});
   if (m[1] === 'addOrEditJiraIssueComment') {
     const body = adfText(input.commentBody ?? input.body ?? input.comment);
     return body.trim() ? [{ type: 'review', text: body, label: 'Jira comment' }] : [];

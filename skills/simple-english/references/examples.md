@@ -79,7 +79,7 @@ After an admin edits a price, users can see the old price for up to 5 minutes.
 Ticket: PROJ-311
 ```
 
-## Jira bug
+## Bug report
 
 Before:
 
@@ -123,6 +123,29 @@ After:
 This loop runs one database query for each user (N+1). Can you load all users in one query? For example: `User.objects.filter(id__in=ids)`. This does not block the merge.
 ```
 
+## Code comment
+
+Before:
+
+```js
+// This function is responsible for handling the retry logic. It's worth
+// noting that we leverage exponential backoff in order to ensure robust
+// behavior. Updated to fix the issue where it would retry forever.
+async function fetchWithRetry(url) {
+```
+
+After:
+
+```js
+// Retry a failed request up to 3 times. Wait 1 s, 2 s, then 4 s, because
+// the billing API allows only 10 calls a second for each key.
+async function fetchWithRetry(url) {
+```
+
+The first version says what the reader can see in the code, and it tells
+the story of a fix. The simple version gives the limit and the reason. The
+story of the fix belongs in the commit message.
+
 ## Status update
 
 Before:
@@ -136,3 +159,85 @@ After:
 ```text
 Migration status: 7 of 9 services are moved. billing-svc is blocked. It needs database credentials from Ops, and I asked Sam for them on Monday. I will finish on Thursday if the credentials arrive tomorrow.
 ```
+
+## Chat message
+
+Before:
+
+```text
+Hey team! 👋 Just wanted to flag that we've rolled out the new rate limiter to production. It's worth noting that some users might potentially see a few 429 errors while things settle. Feel free to reach out if you notice anything weird! 🙏
+```
+
+After:
+
+```text
+The new rate limiter is live in production since 14:00 UTC. Each API key now gets 100 requests a minute. If a customer reports 429 errors, send me the API key and I will check its limit today.
+```
+
+The first sentence is the news, because a chat preview shows only that. The
+last sentence says what the reader must do, and what happens next.
+
+## Email
+
+Before:
+
+```text
+Subject: Important Update Regarding Upcoming Scheduled Maintenance
+
+Dear Mr. Okafor,
+
+I hope this email finds you well. I am writing to inform you that we will be performing essential maintenance on our platform in the near future in order to enhance performance and reliability. During this time, you may experience some disruption to certain services. We apologize for any inconvenience this may cause and appreciate your patience and understanding. Please do not hesitate to reach out should you have any questions.
+
+Best regards,
+Dina
+```
+
+After:
+
+```text
+Subject: The dashboard will be offline on 9 June, 02:00 to 04:00 UTC
+
+Dear Mr. Okafor,
+
+The dashboard and the API will be offline on 9 June from 02:00 to 04:00 UTC. We are moving the database to a larger server.
+
+Your data is safe. Payments from your customers still work during this time. You will see them in the dashboard after 04:00 UTC.
+
+Please do not start an export between 02:00 and 04:00 UTC, because it will fail. If this time is a problem for you, reply by 6 June and we will agree on another time.
+
+Regards,
+Dina
+```
+
+The reader is a customer, not an engineer. The simple version says what
+stops, what still works, what the reader must not do, and the date for a
+reply. The subject alone gives the news.
+
+## Document or page
+
+Before:
+
+```text
+## Introduction
+
+This document aims to provide a comprehensive overview of the API key rotation process. In today's fast-paced security landscape, it is crucial to ensure that credentials are rotated on a regular basis. The rotation tool leverages the existing secrets pipeline and can be utilized by team members in order to seamlessly update keys as needed.
+```
+
+After:
+
+````text
+# Rotate an API key
+
+Use this page when a key leaks, or when a key is 90 days old. You need the `secrets-admin` role.
+
+1. Create the new key: `make key-create SERVICE=billing`.
+2. Deploy the service. It reads the new key when it starts.
+3. Check the log for `auth=ok key=new`.
+4. Delete the old key: `make key-delete SERVICE=billing KEY=old`.
+
+Both keys work until step 4. If the service fails after step 2, deploy the last version again. The old key still works.
+````
+
+The title names the task. The first paragraph says when to use the page and
+what the reader needs. Each step holds one action, and the last paragraph
+says how to go back.

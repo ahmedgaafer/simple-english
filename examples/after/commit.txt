@@ -1,8 +1,0 @@
-fix(pdf): use customer time zone for issue date
-
-The PDF showed the UTC date. Customers east of UTC saw the previous
-day for invoices created between 00:00 local time and their UTC
-offset. Format created_at in the customer's timezone column, and
-fall back to UTC when it is empty.
-
-Refs: BILL-482

@@ -1,9 +1,9 @@
 {
   "name": "simple-english",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Claude Code plugin and skill that makes AI-written commit messages, PR and MR descriptions and Jira tickets use plain, simple English. A Node hook blocks filler words and long sentences before the text is saved.",
+  "description": "Claude Code plugin and skill that makes every text an AI writes for other people use plain, simple English: commits, PR and MR descriptions, tickets, code comments, chat messages, emails and docs. A Node hook blocks filler words and long sentences before the text is sent or saved.",
   "license": "MIT",
   "engines": {
     "node": ">=18"
