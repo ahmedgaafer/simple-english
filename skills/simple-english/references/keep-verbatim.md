@@ -10,14 +10,20 @@ facts.
 - Numbers, units, versions, dates, commit hashes, ticket keys, MR numbers
   and URLs.
 - Text quoted from users, specs, contracts or reviewers.
+- Text that the person tells you to send word for word. If the gate blocks
+  it, do not rewrite it. Show the reasons to the person and ask what to do.
+- Names of people, teams, products, channels and places, and @mentions.
+- Dates, times, prices and amounts of money, with their time zone or
+  currency.
+- Legal, contract and policy wording.
 - Exact technical terms: idempotent, race condition, mutex, p95, rollback,
   deprecate.
 - Requirement words: MUST, SHOULD, MAY, and "shall" in a contract.
 - Real limits and real doubt: "Not tested on Windows", "Postgres 14 or
   later only".
 - "Not", "unless" and "only if". A split sentence must keep its condition.
-- Repo conventions: commit types, trailers such as Signed-off-by and
-  Co-authored-by, and templates.
+- Conventions of the place: commit types, trailers such as Signed-off-by
+  and Co-authored-by, templates, and the fields of a ticket or a page.
 
 Two risks need care:
 
