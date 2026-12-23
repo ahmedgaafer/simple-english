@@ -10,7 +10,7 @@
       "name": "simple-english",
       "source": "./",
       "description": "Claude Code plugin and skill that makes every text an AI writes for other people use plain, simple English: commits, PR and MR descriptions, tickets, chat messages, emails and docs. A Node hook blocks filler words and long sentences before the text is sent or saved.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "productivity",
       "tags": [
         "writing",
