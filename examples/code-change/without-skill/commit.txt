@@ -1,0 +1,17 @@
+fix(pdf): use customer time zone for invoice issue date
+
+renderInvoice formatted invoice.created_at with
+toISOString().slice(0, 10), which yields the UTC date. Customers east
+of UTC therefore got the previous day on their PDF for any invoice
+created between 00:00 local time and their UTC offset. Example: an
+invoice created at 00:30 on 1 March in Cairo was dated 28 February.
+
+Format the issue date with Intl.DateTimeFormat in the customer's IANA
+time zone (customer.timezone) instead, and fall back to UTC when the
+customer has none. The en-CA locale keeps the YYYY-MM-DD output.
+
+Add tests for the Africa/Cairo case and for the UTC fallback.
+
+PDFs that were already generated are not changed by this commit.
+
+Refs: BILL-482
