@@ -2,7 +2,7 @@
 
 The checker reads this file. Change the lists here, not in the code.
 
-- A word or phrase in **Filler words** or **Filler phrases** is an error. It blocks the save.
+- A word or phrase in **Filler words** or **Filler phrases** is an error. It blocks the tool call, so nothing is sent or saved.
 - A word in **Swap words** is a warning. Use the word in the right column.
 - Match is case-insensitive and on whole words. List each form you want to catch.
 - The checker never reads code, text in backticks, URLs or quoted text.
