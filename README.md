@@ -31,7 +31,7 @@ Then start a new session. Other ways to install are in [section 4](#4-how-to-ins
    - [Which text it covers](#which-text-it-covers)
    - [The four parts](#the-four-parts)
    - [What the gate checks](#what-the-gate-checks)
-   - [What blocks a save and what only warns](#what-blocks-a-save-and-what-only-warns)
+   - [What blocks a call and what only warns](#what-blocks-a-call-and-what-only-warns)
    - [What never changes](#what-never-changes)
 3. [Examples](#3-examples)
    - [Results](#results)
@@ -131,9 +131,9 @@ Three limits:
 - The checker reads English only. It skips text that is mostly in another script, such as Arabic, and never blocks it.
 - The gate cannot tell who wrote a text. If you give Claude your own words to send and the gate blocks them, Claude does not rewrite them. It shows you the reasons and asks what to do.
 
-### What blocks a save and what only warns
+### What blocks a call and what only warns
 
-These errors block the save:
+These errors block the tool call, so nothing is sent or saved:
 
 - a word or phrase from the filler list, such as "seamless", "delve", "It is worth noting", "This MR introduces" or "I hope this email finds you well"
 - a sentence over 25 words
@@ -153,7 +153,7 @@ These only warn:
 - a commit subject over 50 characters
 - an MR description or a document over 250 words with no headings
 
-The checker never reads code blocks, text in backticks, URLs, quoted text or trailers such as `Signed-off-by`. Every blocking check is a word count or a pattern match, so the result is the same on every run. A reading score alone never blocks a save.
+The checker never reads code blocks, text in backticks, URLs, quoted text or trailers such as `Signed-off-by`. Every blocking check is a word count or a pattern match, so the result is the same on every run. A reading score alone never blocks a call.
 
 ### What never changes
 
@@ -515,7 +515,7 @@ More pairs, sentence by sentence, are in [`references/examples.md`](skills/simpl
 
 - Claude Code or Cowork. The hooks load there. In plain chat on claude.ai, only the skill works and nothing checks the text.
 - Node 18 or later.
-- Claude Code v2.1.295 or later for `onFailure: block`. With it, a checker that crashes or times out blocks the save. The checker also blocks on its own errors, so older versions are safe for crashes but not for timeouts.
+- Claude Code v2.1.295 or later for `onFailure: block`. With it, a checker that crashes or times out blocks the tool call. The checker also blocks on its own errors, so older versions are safe for crashes but not for timeouts.
 
 ### Install for yourself
 
